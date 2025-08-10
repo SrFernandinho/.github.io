@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Atendimento - Controle de Equipe</title>
+    <meta name="description" content="Sistema profissional de controle de rotação de atendentes para WhatsApp com gerenciamento de fotos e status ativo/inativo.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --inactive: #64748b;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .logo-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: var(--primary);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .logo-text p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+        .btn-secondary {
+            background: var(--inactive);
+            color: white;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: #475569;
+        }
+        .main {
+            padding: 2rem 0;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
+            border-bottom: 1px solid var(--border);
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .current-attendant {
+            margin-bottom: 2rem;
+        }
+        .current-attendant h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .attendant-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .attendant-photo {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid var(--primary);
+            box-shadow: var(--shadow-lg);
+        }
+        .attendant-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .attendant-photo.placeholder {
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+        }
+        .attendant-info h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .status-dot {
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+        }
+        .status-dot.active {
+            background: var(--success);
+        }
+        .status-text {
+            font-weight: 600;
+            color: var(--success);
+        }
+        .grid {
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: 2fr 1fr;
+        }
+        .team-section h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .legend {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .attendants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .attendant-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .attendant-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .attendant-card.inactive {
+            opacity: 0.6;
+        }
+        .status-indicator {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+        }
+        .status-indicator.active {
+            background: var(--success);
+        }
+        .status-indicator.inactive {
+            background: var(--inactive);
+        }
+        .attendant-card-photo {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 0.75rem;
+            border: 3px solid rgba(59, 130, 246, 0.2);
+        }
+        .attendant-card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .attendant-card-photo.placeholder {
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+        }
+        .attendant-card.inactive .attendant-card-photo img {
+            filter: grayscale(100%);
+        }
+        .attendant-card h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .attendant-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .attendant-status.active {
+            color: var(--success);
+        }
+        .attendant-status.inactive {
+            color: var(--inactive);
+        }
+        .attendant-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+            flex: 1;
+        }
+        .btn-ghost {
+            background: var(--background);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover {
+            background: var(--border);
+        }
+        .add-attendant {
+            border: 2px dashed var(--border);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .add-attendant:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        .add-attendant .attendant-card-photo {
+            background: var(--background);
+        }
+        .control-panel h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        .stats {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: var(--background);
+            border-radius: 0.5rem;
+        }
+        .stat-item.active {
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .stat-item.total {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .stat-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .stat-value {
+            font-size: 1.125rem;
+            font-weight: 700;
+        }
+        .stat-value.active {
+            color: var(--success);
+        }
+        .stat-value.primary {
+            color: var(--primary);
+        }
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: var(--card);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .close-btn:hover {
+            color: var(--text);
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+        }
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .file-upload {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .file-preview {
+            width: 5rem;
+            height: 5rem;
+            border: 2px dashed var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            overflow: hidden;
+        }
+        .file-preview:hover {
+            border-color: var(--primary);
+        }
+        .file-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .file-preview.placeholder {
+            color: var(--text-muted);
+            font-size: 1.5rem;
+        }
+        .file-input {
+            display: none;
+        }
+        .form-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2rem;
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            .attendant-display {
+                flex-direction: column;
+                text-align: center;
+            }
+            .attendants-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Sistema de Atendimento</h1>
+                        <p>Controle de Equipe</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="nextBtn">
+                        <i class="fas fa-arrow-right"></i>
+                        Próximo Atendimento
+                    </button>
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="main">
+        <div class="container">
+            <!-- Current Attendant -->
+            <div class="card current-attendant">
+                <div class="card-header">
+                    <h2>Atendente Atual</h2>
+                    <div class="attendant-display" id="currentAttendant">
+                        <div class="empty-state">
+                            <p>Nenhum atendente ativo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="grid">
+                <!-- Team Section -->
+                <div class="team-section">
+                    <h2>
+                        Equipe de Atendimento
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="status-dot active"></div>
+                                <span>Ativo</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="status-dot" style="background: var(--inactive)"></div>
+                                <span>Inativo</span>
+                            </div>
+                        </div>
+                    </h2>
+                    <div class="attendants-grid" id="attendantsGrid">
+                        <div class="attendant-card add-attendant" onclick="openAddModal()">
+                            <div class="attendant-card-photo placeholder">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <h4>Adicionar Atendente</h4>
+                        </div>
+                    </div>
+                </div>
+                <!-- Control Panel -->
+                <div class="control-panel">
+                    <div class="card">
+                        <div class="card-body">
+                            <h3>Painel de Controle</h3>
+                            
+                            <div class="stats">
+                                <div class="stat-item active">
+                                    <div class="stat-label">
+                                        <i class="fas fa-user-check" style="color: var(--success)"></i>
+                                        <span>Ativos</span>
+                                    </div>
+                                    <div class="stat-value active" id="activeCount">0</div>
+                                </div>
+                                <div class="stat-item total">
+                                    <div class="stat-label">
+                                        <i class="fas fa-users" style="color: var(--primary)"></i>
+                                        <span>Total</span>
+                                    </div>
+                                    <div class="stat-value primary" id="totalCount">0</div>
+                                </div>
+                            </div>
+                            <div class="quick-actions">
+                                <button class="btn btn-primary" onclick="openAddModal()">
+                                    <i class="fas fa-plus"></i>
+                                    Novo Atendente
+                                </button>
+                                <button class="btn btn-ghost" id="activateAllBtn">
+                                    <i class="fas fa-play"></i>
+                                    Ativar Todos
+                                </button>
+                                <button class="btn btn-ghost" id="deactivateAllBtn">
+                                    <i class="fas fa-pause"></i>
+                                    Desativar Todos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Add/Edit Modal -->
+    <div class="modal" id="attendantModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Adicionar Atendente</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <form id="attendantForm">
+                <div class="form-group">
+                    <label for="attendantName">Nome do Atendente</label>
+                    <input type="text" id="attendantName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="statusActive" name="status" value="true" checked>
+                            <label for="statusActive">Ativo</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="statusInactive" name="status" value="false">
+                            <label for="statusInactive">Inativo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Foto do Atendente</label>
+                    <div class="file-upload">
+                        <div class="file-preview placeholder" id="filePreview" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-ghost" onclick="document.getElementById('fileInput').click()">
+                                Escolher Foto
+                            </button>
+                            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                JPG, PNG até 2MB
+                            </p>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" accept="image/*">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="deleteBtn" style="display: none;" onclick="deleteAttendant()">
+                        <i class="fas fa-trash"></i>
+                        Excluir
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-save"></i>
+                        Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        // Storage management
+        class AttendantStorage {
+            constructor() {
+                this.storageKey = 'attendant_system_data';
+            }
+            getData() {
+                const data = localStorage.getItem(this.storageKey);
+                return data ? JSON.parse(data) : { attendants: [], currentAttendantId: null };
+            }
+            saveData(data) {
+                localStorage.setItem(this.storageKey, JSON.stringify(data));
+            }
+            generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+        }
+        // App state
+        const storage = new AttendantStorage();
+        let currentEditingId = null;
+        let selectedFile = null;
+        // DOM elements
+        const nextBtn = document.getElementById('nextBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const activateAllBtn = document.getElementById('activateAllBtn');
+        const deactivateAllBtn = document.getElementById('deactivateAllBtn');
+        const attendantsGrid = document.getElementById('attendantsGrid');
+        const currentAttendantDiv = document.getElementById('currentAttendant');
+        const activeCount = document.getElementById('activeCount');
+        const totalCount = document.getElementById('totalCount');
+        const modal = document.getElementById('attendantModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const attendantForm = document.getElementById('attendantForm');
+        const attendantName = document.getElementById('attendantName');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+        const deleteBtn = document.getElementById('deleteBtn');
+        // Event listeners
+        nextBtn.addEventListener('click', nextAttendant);
+        resetBtn.addEventListener('click', resetQueue);
+        activateAllBtn.addEventListener('click', () => toggleAllAttendants(true));
+        deactivateAllBtn.addEventListener('click', () => toggleAllAttendants(false));
+        attendantForm.addEventListener('submit', saveAttendant);
+        fileInput.addEventListener('change', handleFileSelect);
+        // File handling
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (!file.type.startsWith('image/')) {
+                    alert('Por favor, selecione apenas arquivos de imagem.');
+                    return;
+                }
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('O arquivo deve ter no máximo 2MB.');
+                    return;
+                }
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    filePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    filePreview.classList.remove('placeholder');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        // Modal management
+        function openAddModal() {
+            currentEditingId = null;
+            selectedFile = null;
+            modalTitle.textContent = 'Adicionar Atendente';
+            deleteBtn.style.display = 'none';
+            attendantForm.reset();
+            filePreview.innerHTML = '<i class="fas fa-camera"></i>';
+            filePreview.classList.add('placeholder');
+            modal.classList.add('show');
+        }
+        function openEditModal(attendant) {
+            currentEditingId = attendant.id;
+            selectedFile = null;
+            modalTitle.textContent = 'Editar Atendente';
+            deleteBtn.style.display = 'inline-flex';
+            
+            attendantName.value = attendant.name;
+            document.getElementById(attendant.isActive ? 'statusActive' : 'statusInactive').checked = true;
+            
+            if (attendant.photo) {
+                filePreview.innerHTML = `<img src="${attendant.photo}" alt="Foto atual">`;
+                filePreview.classList.remove('placeholder');
+            } else {
+                filePreview.innerHTML = '<i class="fas fa-camera"></i>';
+                filePreview.classList.add('placeholder');
+            }
+            
+            modal.classList.add('show');
+        }
+        function closeModal() {
+            modal.classList.remove('show');
+            currentEditingId = null;
+            selectedFile = null;
+        }
+        // Attendant management
+        function saveAttendant(event) {
+            event.preventDefault();
+            
+            const data = storage.getData();
+            const name = attendantName.value.trim();
+            const isActive = document.querySelector('input[name="status"]:checked').value === 'true';
+            
+            if (!name) {
+                alert('Por favor, insira o nome do atendente.');
+                return;
+            }
+            if (currentEditingId) {
+                // Edit existing
+                const index = data.attendants.findIndex(a => a.id === currentEditingId);
+                if (index !== -1) {
+                    data.attendants[index].name = name;
+                    data.attendants[index].isActive = isActive;
+                    
+                    if (selectedFile) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            data.attendants[index].photo = e.target.result;
+                            storage.saveData(data);
+                            renderAttendants();
+                            updateCurrentAttendant();
+                            closeModal();
+                        };
+                        reader.readAsDataURL(selectedFile);
+                        return;
+                    }
+                }
+            } else {
+                // Add new
+                const newAttendant = {
+                    id: storage.generateId(),
+                    name,
+                    isActive,
+                    photo: null
+                };
+                if (selectedFile) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        newAttendant.photo = e.target.result;
+                        data.attendants.push(newAttendant);
+                        storage.saveData(data);
+                        renderAttendants();
+                        updateCurrentAttendant();
+                        closeModal();
+                    };
+                    reader.readAsDataURL(selectedFile);
+                    return;
+                } else {
+                    data.attendants.push(newAttendant);
+                }
+            }
+            storage.saveData(data);
+            renderAttendants();
+            updateCurrentAttendant();
+            closeModal();
+        }
+        function deleteAttendant() {
+            if (!currentEditingId) return;
+            
+            if (confirm('Tem certeza que deseja excluir este atendente?')) {
+                const data = storage.getData();
+                data.attendants = data.attendants.filter(a => a.id !== currentEditingId);
+                
+                // If deleted attendant was current, reset
+                if (data.currentAttendantId === currentEditingId) {
+                    data.currentAttendantId = null;
+                }
+                
+                storage.saveData(data);
+                renderAttendants();
+                updateCurrentAttendant();
+                closeModal();
+            }
+        }
+        function toggleAttendant(id) {
+            const data = storage.getData();
+            const attendant = data.attendants.find(a => a.id === id);
+            if (attendant) {
+                attendant.isActive = !attendant.isActive;
+                storage.saveData(data);
+                renderAttendants();
+                updateCurrentAttendant();
+            }
+        }
+        function toggleAllAttendants(isActive) {
+            const data = storage.getData();
+            data.attendants.forEach(attendant => {
+                attendant.isActive = isActive;
+            });
+            storage.saveData(data);
+            renderAttendants();
+            updateCurrentAttendant();
+        }
+        // Queue management
+        function nextAttendant() {
+            const data = storage.getData();
+            const activeAttendants = data.attendants.filter(a => a.isActive);
+            
+            if (activeAttendants.length === 0) {
+                alert('Nenhum atendente ativo disponível.');
+                return;
+            }
+            let currentIndex = 0;
+            if (data.currentAttendantId) {
+                currentIndex = activeAttendants.findIndex(a => a.id === data.currentAttendantId);
+                if (currentIndex === -1) currentIndex = 0;
+            }
+            const nextIndex = (currentIndex + 1) % activeAttendants.length;
+            data.currentAttendantId = activeAttendants[nextIndex].id;
+            
+            storage.saveData(data);
+            updateCurrentAttendant();
+            renderAttendants();
+        }
+        function resetQueue() {
+            const data = storage.getData();
+            const activeAttendants = data.attendants.filter(a => a.isActive);
+            
+            if (activeAttendants.length === 0) {
+                data.currentAttendantId = null;
+            } else {
+                data.currentAttendantId = activeAttendants[0].id;
+            }
+            
+            storage.saveData(data);
+            updateCurrentAttendant();
+            renderAttendants();
+        }
+        // Rendering
+        function renderAttendants() {
+            const data = storage.getData();
+            const addCard = attendantsGrid.querySelector('.add-attendant');
+            
+            // Clear existing cards except add card
+            attendantsGrid.innerHTML = '';
+            attendantsGrid.appendChild(addCard);
+            
+            data.attendants.forEach(attendant => {
+                const card = document.createElement('div');
+                card.className = `attendant-card ${!attendant.isActive ? 'inactive' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="status-indicator ${attendant.isActive ? 'active' : 'inactive'}"></div>
+                    <div class="attendant-card-photo ${!attendant.photo ? 'placeholder' : ''}">
+                        ${attendant.photo 
+                            ? `<img src="${attendant.photo}" alt="Foto de ${attendant.name}">` 
+                            : '<i class="fas fa-user"></i>'
+                        }
+                    </div>
+                    <h4>${attendant.name}</h4>
+                    <p class="attendant-status ${attendant.isActive ? 'active' : 'inactive'}">
+                        ${attendant.isActive ? 'Ativo' : 'Inativo'}
+                    </p>
+                    <div class="attendant-actions">
+                        <button class="btn btn-ghost btn-sm" onclick="openEditModal(${JSON.stringify(attendant).replace(/"/g, '&quot;')})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-ghost btn-sm" onclick="toggleAttendant('${attendant.id}')">
+                            <i class="fas fa-${attendant.isActive ? 'pause' : 'play'}"></i>
+                        </button>
+                    </div>
+                `;
+                
+                attendantsGrid.appendChild(card);
+            });
+            updateStats();
+        }
+        function updateCurrentAttendant() {
+            const data = storage.getData();
+            const current = data.attendants.find(a => a.id === data.currentAttendantId);
+            const activeAttendants = data.attendants.filter(a => a.isActive);
+            
+            if (current && current.isActive) {
+                const nextAttendant = (() => {
+                    if (activeAttendants.length > 1) {
+                        const currentIndex = activeAttendants.findIndex(a => a.id === current.id);
+                        const nextIndex = (currentIndex + 1) % activeAttendants.length;
+                        return activeAttendants[nextIndex];
+                    }
+                    return null;
+                })();
+                currentAttendantDiv.innerHTML = `
+                    <div class="attendant-photo ${!current.photo ? 'placeholder' : ''}">
+                        ${current.photo 
+                            ? `<img src="${current.photo}" alt="Foto de ${current.name}">` 
+                            : '<i class="fas fa-user"></i>'
+                        }
+                    </div>
+                    <div class="attendant-info">
+                        <h3>${current.name}</h3>
+                        <div class="status">
+                            <div class="status-dot active"></div>
+                            <span class="status-text">Ativo</span>
+                        </div>
+                        ${nextAttendant ? `
+                            <p style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                Próximo da fila: <strong>${nextAttendant.name}</strong>
+                            </p>
+                        ` : ''}
+                    </div>
+                `;
+            } else {
+                currentAttendantDiv.innerHTML = `
+                    <div class="empty-state">
+                        <p>${activeAttendants.length === 0 ? 'Nenhum atendente ativo' : 'Nenhum atendente definido'}</p>
+                    </div>
+                `;
+            }
+            // Update button states
+            nextBtn.disabled = activeAttendants.length === 0;
+        }
+        function updateStats() {
+            const data = storage.getData();
+            const active = data.attendants.filter(a => a.isActive).length;
+            const total = data.attendants.length;
+            
+            activeCount.textContent = active;
+            totalCount.textContent = total;
+        }
+        // Initialize app
+        function init() {
+            renderAttendants();
+            updateCurrentAttendant();
+        }
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
